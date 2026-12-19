@@ -29,25 +29,31 @@ $ make install
 ```
 
 If any program reports `Bad system call` and exits, use this library with
-```LD_PRELOAD=/usr/local/lib/libishstub.so <program>```
+```
+$ ishstub <command>
+```
+
+Alternatively, if you face issues with `ishstub`, you can use
+the library directly:
+```
+$ LD_PRELOAD=/usr/local/lib/libishstub.so <command>
+```
 
 You'll probably want to alias the program to do that automatically, for example by
 adding the following to a shell startup script like `.profile`:
 
 ```
-alias <program>='LD_PRELOAD=/usr/local/lib/libishstub.so <program>'
+alias <program>='ishstub <program>'
 ```
 
-To log syscalls intercepted by the library, recompile it
+To log syscalls intercepted by the library, use it
 in debug mode:
 ```
-$ make -B EXTRA_CFLAGS=-DDEBUG
-$ make install
+$ ishstub -d <command>
 ```
-and turn off debugging later:
+or
 ```
-$ make -B
-$ make install
+$ LD_PRELOAD=/usr/local/lib/libishstub.debug.so <command>
 ```
 
 
@@ -72,18 +78,19 @@ affected much. Any slowness is probably due to iSH's nature as an emulator.
 ## Not working?
 
 If you see `Bad system call` on any command at all,
-try running it with `LD_PRELOAD=/usr/local/lib/libishstub.so`
-as described here. If you still see `Bad system call`,
-please open an issue on this repository or send an email to
-`tyson AT tjcaul DOT ca`.
+try running it with `ishstub <command>` as described above.
+If you still see `Bad system call`, please open an issue on
+this repository or send an email to `tyson AT tjcaul DOT ca`.
 
 Please include the exact command that's causing the issue.
 
 Please also include the output of the following commands,
 where `<program>` is the name of the program you're having
-issues with, *without* the arguments:
+issues with *without* the arguments and `<command>` is the whole
+command *with* arguments:
 ```
 $ dmesg | grep '<program>'
 $ cat /proc/ish/version
 $ apk query --match owner $(which <program>)
+$ ishstub -d <command>
 ```
